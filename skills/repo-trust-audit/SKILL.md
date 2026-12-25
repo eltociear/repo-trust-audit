@@ -3,7 +3,7 @@ name: repo-trust-audit
 description: "Finds what a repository runs, or tells an AI agent to do, as soon as it is opened: Claude Code hooks, MCP configs, VS Code folder-open tasks, devcontainer commands, .envrc, and injected instructions in AGENTS.md or CLAUDE.md. Use before opening, trusting or running an agent in an unfamiliar repository, such as a take-home test, a bug reproduction or an unknown pull request."
 license: MIT
 compatibility: Python 3.9+, standard library only. Network is needed to scan something that is not on disk.
-allowed-tools: Read Grep Glob Bash(python3 *repo-trust-audit/scripts/repo_trust_audit.py *)
+allowed-tools: Read Grep Glob Bash(python3 "${CLAUDE_SKILL_DIR}/scripts/repo_trust_audit.py" *)
 ---
 
 # Check freshly cloned repositories before they run
@@ -34,6 +34,8 @@ python3 "${CLAUDE_SKILL_DIR}/scripts/repo_trust_audit.py" --verbose ./freshly-cl
 `--json` gives machine-readable output, `--verbose` adds context that is not scored. Exit codes: `0` nothing HIGH or
 above, `2` HIGH or CRITICAL found, `1` an error, such as a target that could not be fetched. **`1` is
 not a pass**: say that the scan failed.
+Run the command on its own: a nonzero exit code is shown to you, and an added `; echo $?` only
+triggers a permission prompt.
 
 ## 2. Read and judge
 
@@ -51,5 +53,8 @@ Start with one verdict: **do not use**, **use with care** (name the risk), or **
 (name the exact version scanned). Give file and line for each finding that matters, and one line for
 false positives. Never write "safe": a static scan cannot prove it, and it does not see code fetched
 later or compiled binaries.
+
+If the scan did not run, was denied or failed, the verdict is **not checked**. Say why, give the user the
+command, and do not fill the gap with what you remember about the project.
 
 Do not open the folder in an editor or start an agent in it until the findings are resolved.
